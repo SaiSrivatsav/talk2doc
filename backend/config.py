@@ -2,12 +2,16 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Load .env from o2c-ai-suite (shared credentials)
-env_path = Path(__file__).resolve().parent.parent.parent / "o2c-ai-suite" / ".env"
-if not env_path.exists():
-    # fallback: look for .env in talk2doc root
-    env_path = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(dotenv_path=env_path)
+# Load .env — check multiple locations in priority order
+_project_root = Path(__file__).resolve().parent.parent
+_candidates = [
+    _project_root / ".env",                          # talk2doc/.env (production)
+    _project_root.parent / "o2c-ai-suite" / ".env",  # sibling o2c-ai-suite/.env (local dev)
+]
+for _p in _candidates:
+    if _p.exists():
+        load_dotenv(dotenv_path=_p)
+        break
 
 # AWS
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")

@@ -56,9 +56,16 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# In production Nginx serves frontend + proxies /api on the same origin,
+# so CORS is only needed for local dev. Set ALLOWED_ORIGINS in .env to override.
+_allowed_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:5174,http://127.0.0.1:5174",
+).split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5174", "http://127.0.0.1:5174"],
+    allow_origins=[o.strip() for o in _allowed_origins],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
